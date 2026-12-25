@@ -1,0 +1,36 @@
+1. SQLAlchemy relationship
+
+SQLAlchemy'da modellar o‘rtasida bog‘lanish ikki darajada amalga oshadi:
+- Database darajasi: ForeignKey orqali jadvallar bog‘lanadi. Masalan, sessions.user_id → users.id.
+- ORM darajasi: relationship() orqali Python obyektlari bog‘lanadi. Masalan, session.user yoki user.sessions.
+
+Muhim: relationship() database'da yangi ustun yaratmaydi. U ORM atributini yaratadi.
+
+2. Circular Import
+
+Agar ikkita model bir-birini to‘g‘ridan-to‘g‘ri import qilsa, circular import xatosi yuzaga kelishi mumkin.
+
+Yechim:
+- TYPE_CHECKING — faqat type checker uchun import.
+- String model nomi — SQLAlchemy relationship uchun modelni nomi orqali aniqlash.
+
+Masalan:
+
+```python
+if TYPE_CHECKING:
+    from .session import Session
+
+sessions: Mapped[list["Session"]] = relationship("Session")
+```
+
+3. Database jadvallarini yaratish
+
+Ikkita yondashuv mavjud:
+- Base.metadata.create_all() — chaqirilishidan oldin barcha modellar import qilingan bo‘lishi kerak.
+- Alembic — migratsiyalar orqali database strukturasini boshqaradi. Bunda ham env.py ichida barcha modellar metadata'ga ro‘yxatdan o‘tishi kerak.
+
+Alembic mavjud jadvallarni o‘zgartirish, yangi ustunlar qo‘shish va schema versiyalarini boshqarish imkonini beradi.
+
+Ishlatilgan yangi texnologiya
+
+pwdlib, argon2
